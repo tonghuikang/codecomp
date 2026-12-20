@@ -33,6 +33,40 @@ class RangeQuery:
         return self.func(self._data[depth][begin], self._data[depth][end - (1 << depth)])
 
 
+class RangeMaxQuery(RangeQuery):
+    # https://leetcode.com/problems/sum-of-subarray-extremum-ratios-iv/
+    def __init__(self, data):
+        super().__init__(data, func=max)
+
+    def next_at_least(self, pos, target, end=None):
+        # first index i in [pos, end) with data[i] >= target, else end
+        data = self._data
+        if end is None:
+            end = len(data[0])
+        k = 0
+        while pos + (1 << k) <= end and data[k][pos] < target:  # double the jump
+            pos += 1 << k
+            k += 1
+        while k:                                                # then halve it
+            k -= 1
+            if pos + (1 << k) <= end and data[k][pos] < target:
+                pos += 1 << k
+        return pos
+
+    def prev_at_least(self, pos, target, end=-1):
+        # last index i in (end, pos] with data[i] >= target, else end
+        data = self._data
+        k = 0
+        while pos - (1 << k) >= end and data[k][pos - (1 << k) + 1] < target:
+            pos -= 1 << k
+            k += 1
+        while k:
+            k -= 1
+            if pos - (1 << k) >= end and data[k][pos - (1 << k) + 1] < target:
+                pos -= 1 << k
+        return pos
+
+
 class LowestCommonAncestor:
     # https://cp-algorithms.com/graph/lca_binary_lifting.html
     # https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/
